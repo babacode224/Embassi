@@ -1,0 +1,67 @@
+/* M01 — EMBASSI Brand Identity & Editorial Design Tokens */
+
+:root {
+  /* Surfaces */
+  --bg-canvas: #fafaf8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3f1ec;
+  --bg-hover: #ece9e1;
+  --bg-inverse: #141413;
+  --bg-lightbox: #0d0d0c;
+
+  /* Borders & Hairlines */
+  --border-hairline: #e5e2da;
+  --border-strong: #c9c4b8;
+  --border-focus: #1b4332;
+
+  /* Typography Ink (WCAG AA+ Verified) */
+  --text-primary: #141413;
+  --text-secondary: #57534e;
+  --text-muted: #78716c;
+  --text-on-dark: #fafaf8;
+  --text-on-accent: #ffffff;
+
+  /* Single Brand Accent — Deep Forest */
+  --accent-primary: #1b4332;
+  --accent-hover: #143326;
+  --accent-tint: #ecf3ef;
+  --accent-border: #c2d6cb;
+
+  /* Semantic Status (Used sparingly) */
+  --status-verified: #1b4332;
+  --status-verified-bg: #ecf3ef;
+  --status-warning: #9a5b13;
+  --status-warning-bg: #fdf3e7;
+  --status-danger: #b42318;
+  --status-danger-bg: #fef3f2;
+  --status-sold: #44403c;
+  --status-sold-bg: #f1f0ed;
+
+  /* Typography Stacks */
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Radii — Architectural Restraint */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Subtle Shadows — Flat-First Hierarchy */
+  --shadow-subtle: 0 1px 2px rgba(20, 20, 19, 0.04);
+  --shadow-card-hover: 0 6px 20px rgba(20, 20, 19, 0.06);
+  --shadow-popover: 0 12px 32px rgba(20, 20, 19, 0.1);
+  --shadow-modal: 0 24px 60px rgba(20, 20, 19, 0.22);
+
+  /* Layout */
+  --container-wide: 1320px;
+  --container-pdp: 1200px;
+  --container-wizard: 900px;
+  --header-height: 68px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 240ms;
+}
