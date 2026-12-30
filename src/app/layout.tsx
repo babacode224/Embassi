@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
+import { Fustat, Inter, Newsreader, Plus_Jakarta_Sans, Schibsted_Grotesk } from "next/font/google";
 import "@/styles/tokens.css";
 import "@/styles/globals.css";
 import "@/styles/components.css";
@@ -18,6 +18,24 @@ const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-jakarta",
+});
+
+const fustat = Fustat({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-fustat",
+});
+
+const schibsted = Schibsted_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-schibsted",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
 });
 
 export const viewport: Viewport = {
@@ -42,7 +60,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${newsreader.variable} ${jakarta.variable}`}>
+    <html
+      lang="en"
+      className={`${newsreader.variable} ${jakarta.variable} ${fustat.variable} ${schibsted.variable} ${inter.variable}`}
+    >
       <body>
         <EmbassiProvider>
           <Header />
