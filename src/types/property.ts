@@ -1,4 +1,4 @@
-/* M07 — EMBASSI Complete TypeScript Domain Models */
+/* M07 — EMBASSI Complete TypeScript Domain Models (No-Account Submission + Hidden Admin Backend) */
 
 export type CurrencyCode = "NGN" | "USD" | "GBP" | "EUR";
 
@@ -10,14 +10,14 @@ export type CategorySlug =
   | "mixed-use";
 
 export type ListingStatus =
-  | "DRAFT"
-  | "PENDING_REVIEW"
-  | "ACTIVE"
-  | "CHANGES_REQUESTED"
-  | "UNDER_OFFER"
-  | "SOLD"
-  | "REJECTED"
-  | "ARCHIVED";
+  | "SUBMITTED"          // Freshly submitted via public form — awaiting admin contact
+  | "CONTACTED"          // Admin reached out to owner/agent
+  | "NEEDS_INFO"         // Admin queried submitter for more info/docs
+  | "ACTIVE"             // Pushed live onto public storefront by Admin
+  | "UNDER_OFFER"        // Publicly live with Under Offer badge
+  | "HIDDEN"             // Delisted / hidden from public storefront by Admin
+  | "SOLD"               // Marked Sold (SEO page stays visible, inquiry disabled)
+  | "REJECTED";          // Rejected by Admin
 
 export type SellerType = "OWNER" | "AGENT" | "DEVELOPER";
 
@@ -73,6 +73,22 @@ export interface ListingVideo {
   thumbnailUrl: string;
   durationLabel?: string;
   validationStatus: "VALID" | "UNAVAILABLE" | "UNEMBEDDABLE";
+}
+
+export interface SubmitterInfo {
+  fullName: string;
+  companyName?: string;
+  email: string;
+  phoneE164: string;
+  role: SellerType;
+  additionalNotes?: string;
+}
+
+export interface AdminNote {
+  id: string;
+  author: string;
+  text: string;
+  createdAt: string;
 }
 
 export interface SellerProfile {
@@ -134,6 +150,7 @@ export interface Listing {
   shortId: string;
   slug: string;
   sellerId: string;
+  submitter?: SubmitterInfo; // Captured directly from no-account submission form
   category: CategorySlug;
   subtype: string;
   status: ListingStatus;
@@ -145,7 +162,7 @@ export interface Listing {
   location: ListingLocation;
   specs: ListingSpecs;
   amenities: string[];
-  photos: ListingPhoto[]; // Strict max 20, min 3 to publish
+  photos: ListingPhoto[]; // Strict max 20
   video?: ListingVideo;
   verificationTier: 0 | 1 | 2;
   contactPreferences: {
@@ -153,6 +170,8 @@ export interface Listing {
     allowCalls: boolean;
     allowInspection: boolean;
   };
+  adminNotes?: AdminNote[];
+  isUnreadSubmission?: boolean; // Triggers notification bell in hidden Admin backend
   ownershipConfirmedAt?: string;
   rejectionReason?: string;
   viewsCount: number;
@@ -216,15 +235,14 @@ export interface SavedSearch {
   createdAt: string;
 }
 
-export interface KycRequest {
+export interface AdminNotification {
   id: string;
-  sellerId: string;
-  sellerName: string;
-  agencyName?: string;
-  documentType: "NIN Slip" | "International Passport" | "Driver's License" | "CAC Certificate";
-  status: "PENDING" | "APPROVED" | "REJECTED";
-  submittedAt: string;
-  note?: string;
+  type: "NEW_SUBMISSION" | "NEW_INQUIRY" | "NEW_REPORT";
+  title: string;
+  message: string;
+  targetId: string;
+  read: boolean;
+  createdAt: string;
 }
 
 export interface AuditEntry {

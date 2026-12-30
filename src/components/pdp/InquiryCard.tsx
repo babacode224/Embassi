@@ -3,7 +3,6 @@
 // M33 & M45 — Sticky Seller Card, WhatsApp Deep Link, Anti-Scraping Phone Reveal & Inspection Modal
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { Calendar, MessageCircle, Phone, Flag, Clock } from "lucide-react";
 import type { Listing, SellerProfile } from "@/types/property";
 import { buildWhatsAppUrl } from "@/lib/format";
@@ -39,7 +38,15 @@ export function InquiryCard({
   );
 
   const isSold = listing.status === "SOLD";
-  const sellerPhone = seller?.phoneE164 ?? "+2348035550142";
+  const contactName = listing.submitter?.fullName ?? seller?.fullName ?? "EMBASSI Listings Team";
+  const contactCompany = listing.submitter?.companyName ?? seller?.agencyName;
+  const contactInitials = contactName
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  const sellerPhone = listing.submitter?.phoneE164 ?? seller?.phoneE164 ?? "+2348035550142";
   const waHref = buildWhatsAppUrl(
     sellerPhone,
     listing,
@@ -70,36 +77,32 @@ export function InquiryCard({
     <>
       <div className="inquiry-sticky-card">
         <div className="seller-row">
-          <div className="avatar-circle">{seller?.avatarInitials ?? "EM"}</div>
+          <div className="avatar-circle">{contactInitials || "EM"}</div>
           <div style={{ minWidth: 0 }}>
-            <Link
-              href={seller ? `/agents?seller=${seller.agencySlug}` : "/agents"}
-              style={{ fontWeight: 600, fontSize: 15, display: "block" }}
-            >
-              {seller?.fullName ?? "Verified EMBASSI Seller"}
-            </Link>
+            <div style={{ fontWeight: 600, fontSize: 15, display: "block" }}>
+              {contactName}
+            </div>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 2 }}>
-              <VerifiedBadge tier={seller?.verificationTier ?? listing.verificationTier} />
-              {seller?.agencyName && (
+              <VerifiedBadge tier={listing.verificationTier} />
+              {contactCompany && (
                 <span style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
-                  · {seller.agencyName}
+                  {listing.verificationTier > 0 ? "· " : ""}
+                  {contactCompany}
                 </span>
               )}
             </div>
-            {seller && (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 4,
-                  fontSize: 12,
-                  color: "var(--text-muted)",
-                  marginTop: 3,
-                }}
-              >
-                <Clock size={12} /> Replies within ~{seller.avgResponseMins} mins
-              </div>
-            )}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
+                fontSize: 12,
+                color: "var(--text-muted)",
+                marginTop: 3,
+              }}
+            >
+              <Clock size={12} /> EMBASSI verified contact desk
+            </div>
           </div>
         </div>
 

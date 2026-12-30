@@ -29,11 +29,18 @@ CREATE TABLE listings (
   id                     UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   short_id               VARCHAR(12) UNIQUE NOT NULL,
   slug                   VARCHAR(140) NOT NULL,
-  seller_id              UUID NOT NULL REFERENCES users(id),
+  seller_id              UUID REFERENCES users(id),
+  submitter_name         VARCHAR(120) NOT NULL,
+  submitter_company      VARCHAR(120),
+  submitter_email        CITEXT NOT NULL,
+  submitter_phone        VARCHAR(24) NOT NULL,
+  submitter_role         VARCHAR(20) NOT NULL DEFAULT 'OWNER', -- OWNER | AGENT | DEVELOPER
+  submitter_notes        TEXT,
   category               VARCHAR(24) NOT NULL, -- houses | apartments | land | commercial | mixed-use
   subtype                VARCHAR(60) NOT NULL,
-  status                 VARCHAR(24) NOT NULL DEFAULT 'DRAFT',
-    -- DRAFT | PENDING_REVIEW | ACTIVE | CHANGES_REQUESTED | UNDER_OFFER | SOLD | REJECTED | ARCHIVED
+  status                 VARCHAR(24) NOT NULL DEFAULT 'SUBMITTED',
+    -- SUBMITTED | CONTACTED | NEEDS_INFO | ACTIVE | UNDER_OFFER | HIDDEN | SOLD | REJECTED
+  is_unread_submission   BOOLEAN NOT NULL DEFAULT TRUE,
   title                  VARCHAR(120) NOT NULL,
   description            TEXT,
   price_amount           BIGINT NOT NULL CHECK (price_amount >= 0),

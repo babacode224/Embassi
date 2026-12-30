@@ -1,62 +1,65 @@
 # EMBASSI — Real Estate Sales Marketplace
 
-An editorial, e-commerce-style real estate marketplace built with **Next.js (App Router, TypeScript)** and **Vanilla CSS Design Tokens** — zero purple gradients, zero clutter, photography-first clarity.
-
-List and discover **land, houses, duplexes, living apartments, commercial plazas, and mixed-use properties** for sale, complete with:
-- **Up to 20 high-resolution photos per listing** (drag-and-drop uploader, client-side WebP compression, SHA-256 duplicate blocking, reorder/cover selection, room tags, captions, asymmetric mosaic & fullscreen cinema lightbox).
-- **YouTube Video Walkthrough Tours** (strict allowlist URL parser for `watch?v=`, `youtu.be/`, `shorts/`, oEmbed metadata verification, and fast privacy-enhanced `youtube-nocookie.com` facade player).
-- **50 discrete, cleanly structured modules** documented in [`docs/MODULES.md`](./docs/MODULES.md) and interactively browsable live at `/modules`.
-- **Zero required env vars to boot on Vercel** — ships with realistic seeded Nigerian real estate inventory, verified agent profiles, inquiries, reports, KYC, and persistent `localStorage` state so every single workflow works immediately.
+A mobile-friendly, editorial e-commerce real estate marketplace built with **Next.js (App Router, TypeScript)** and **Vanilla CSS Design Tokens** — zero clutter, zero AI slop, photography-first clarity.
 
 ---
 
-## Quick Start (Local)
+## How EMBASSI Works
+
+1. **Public Storefront (`/`, `/properties`, `/properties/[slug]`):**
+   - Visitors browse **live** properties for sale (Houses, Living Apartments, Land & Plots, Commercial, Mixed-Use) with crisp `4:3` photos, tabular prices, URL-synced filters, Grid/Map toggle, Wishlist (`/saved`), and Side-by-Side Compare (`/compare`).
+   - Property Detail Pages include an asymmetric 5-photo mosaic, fullscreen **up to 20-photo lightbox**, lazy privacy-enhanced **YouTube video tour player**, specs, title document details, mortgage estimator, WhatsApp deep link, phone reveal, and inspection booking.
+   - **No Admin, Dashboard, or Login links are exposed anywhere on the public storefront.**
+
+2. **Account-Free Property Submission Form (`/list-property`):**
+   - Anyone wanting to list a property simply clicks **List Property** — **no account, no sign-up, no OTP required**.
+   - They enter their **Full Name, Company/Agency (optional), Email, Phone/WhatsApp, Role**, full property details (category-aware specs for Land, Houses, Apartments, Commercial), up to **20 photos** (mobile camera/gallery friendly, compressed client-side), and an optional **YouTube video link**.
+   - Upon clicking **Submit Property**, they receive a confirmation screen with a **Tracking Reference (`#EMxxxx`)**. The property does **NOT** go live automatically — it lands straight in the private Admin inbox.
+
+3. **Private Hidden Admin Backend (`/embassi-hq`):**
+   - Separate, password-protected command center backed by `/api/admin-auth` (HttpOnly signed session cookie).
+   - **Default Local Credentials** *(override immediately in Vercel Environment Variables via `.env.example`)*:
+     - Email: `admin@embassi.ng`
+     - Password: `Change via EMBASSI_ADMIN_PASSWORD` *(local fallback: `EmbassiHQ2026!`)*
+   - Inside `/embassi-hq` you get:
+     - **Live Notification Bell & Alert Banner** whenever a new property submission arrives (instant cross-tab sync in demo mode).
+     - **Submissions Inbox:** Review full contact details, all photos (lightbox), YouTube video tour, one-click **Call / WhatsApp / Email** buttons, internal **Query / Notes** log, `Mark Contacted`, `Needs Info`, `Edit`, **`Push to Live Listing`** (the **only** way a listing goes public!), `Reject`, and `Delete`.
+     - **Manage All Listings:** Global search/query bar, `Edit/Update`, **`Hide / Delist`** (pulls off public site instantly), `Push Live`, `Mark Sold`, `Verification Badge` control (`None` / `Verified` / `Verified Title`), and `Delete Permanently`.
+     - **Buyer Inquiries, Fraud Reports & Audit Log.**
+
+---
+
+## Local Setup
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
-
-### Demo Roles
-Click **Agent** / **Sign in** in the top bar (or visit `/admin` / `/dashboard/listings`) to switch instantly between:
-- **Verified Agent** (`Tunde Alabi`) — manage listings, upload up to 20 photos, attach YouTube video tours, respond to leads.
-- **Buyer / Owner** (`Ngozi Eze`) — browse, save, compare up to 4 properties, schedule inspections, list personal property.
-- **Admin Moderator** (`Sadiq Bello`) — approve/reject pending listings, verify seller KYC, triage fraud reports, review audit logs.
-
----
+- Public site: `http://localhost:3000`
+- Submission form: `http://localhost:3000/list-property`
+- Hidden Admin Backend: `http://localhost:3000/embassi-hq`
 
 ## Push to GitHub & Deploy on Vercel
 
 ```bash
 git add .
-git commit -m "feat: EMBASSI 50-module real estate marketplace"
+git commit -m "feat: EMBASSI marketplace with no-account submissions and private /embassi-hq backend"
 git branch -M main
 git remote add origin https://github.com/<YOUR_USERNAME>/embassi.git
 git push -u origin main
 ```
 
-1. Go to [vercel.com/new](https://vercel.com/new) and import your `embassi` GitHub repository.
-2. Vercel automatically detects **Next.js** and `vercel.json`.
-3. Click **Deploy** — no environment variables are required for the live interactive build.
+1. Go to [vercel.com/new](https://vercel.com/new) and import your `embassi` repo.
+2. Add environment variables from [`.env.example`](./.env.example): `EMBASSI_ADMIN_EMAIL`, `EMBASSI_ADMIN_PASSWORD`, `EMBASSI_SESSION_SECRET`.
+3. Click **Deploy**.
+
+> **Note for Multi-Device Production Persistence:** This build persists data in browser `localStorage` (with cross-tab sync) so you can deploy and test instantly with zero database setup. When going live for real owners on separate phones to submit directly to your admin phone, wire `src/lib/store.tsx` to PostgreSQL/Supabase using [`docs/DATABASE_SCHEMA.sql`](./docs/DATABASE_SCHEMA.sql) and S3/R2 storage for photos.
 
 ---
 
-## Included Project Documentation
-
-| File | Description |
-| :--- | :--- |
-| [`docs/PRD.md`](./docs/PRD.md) | Full granular Product Requirements Document for **EMBASSI** |
-| [`docs/MODULES.md`](./docs/MODULES.md) | Complete 50-module breakdown mapped to exact source file paths |
-| [`docs/DATABASE_SCHEMA.sql`](./docs/DATABASE_SCHEMA.sql) | Production PostgreSQL schema with strict `0..20` photo constraint & indexes |
-| [`docs/mockups/`](./docs/mockups/) | Editorial reference UI mockups (Browse Grid, PDP, 20-Photo Listing Wizard) |
-
----
-
-## Swapping in a Live Backend (Optional Next Step)
-
-The client store in [`src/lib/store.tsx`](./src/lib/store.tsx) cleanly isolates all data mutations (`upsertListing`, `updateListingStatus`, `submitInquiry`, `submitReport`, `reviewKyc`). To connect PostgreSQL (Supabase / Neon / RDS) + S3/R2 storage:
-1. Run `docs/DATABASE_SCHEMA.sql` against your database.
-2. Replace `localStorage` actions in `src/lib/store.tsx` with Next.js Route Handlers (`/api/v1/*`) documented in `docs/PRD.md`.
-3. Point `PhotoUploader` (`src/components/media/PhotoUploader.tsx`) to presigned S3/R2/Supabase Storage upload URLs.
+## Included Documentation
+- [`docs/PRD.md`](./docs/PRD.md) — Full Product Requirements Document
+- [`docs/MODULES.md`](./docs/MODULES.md) — 50-module architecture breakdown
+- [`docs/DATABASE_SCHEMA.sql`](./docs/DATABASE_SCHEMA.sql) — Production PostgreSQL DDL
+- [`docs/mockups/`](./docs/mockups/) — Reference UI mockups

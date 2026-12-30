@@ -1,11 +1,11 @@
 "use client";
 
-// M03 — Responsive App Shell & Sticky Editorial Header
+// M03 — Clean Public Header (Mobile-Friendly; Hidden on /embassi-hq Admin Backend)
 
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, Scale, Menu, X, ShieldCheck, LayoutDashboard, User } from "lucide-react";
+import { Heart, Scale, Menu, X } from "lucide-react";
 import { useEmbassi } from "@/lib/store";
 
 const PRIMARY_LINKS = [
@@ -14,13 +14,15 @@ const PRIMARY_LINKS = [
   { href: "/properties?category=houses", label: "Houses" },
   { href: "/properties?category=apartments", label: "Apartments" },
   { href: "/properties?category=commercial", label: "Commercial" },
-  { href: "/agents", label: "Agents" },
 ];
 
 export function Header() {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const { savedIds, compareIds, activeRole, isSignedIn, setAuthModalOpen } = useEmbassi();
+  const { savedIds, compareIds } = useEmbassi();
+
+  // Keep the hidden admin backend completely separated from the public storefront chrome
+  if (pathname?.startsWith("/embassi-hq")) return null;
 
   return (
     <>
@@ -56,19 +58,8 @@ export function Header() {
               {compareIds.length > 0 && <span className="count-chip">{compareIds.length}</span>}
             </Link>
 
-            <button
-              type="button"
-              className="header-util-link"
-              style={{ border: "none", background: "transparent" }}
-              onClick={() => setAuthModalOpen(true)}
-              aria-label="Account and role switcher"
-            >
-              <User size={16} />
-              <span>{isSignedIn ? (activeRole === "ADMIN" ? "Admin" : activeRole === "AGENT" ? "Agent" : "Buyer") : "Sign in"}</span>
-            </button>
-
             <Link href="/list-property" className="btn btn-dark btn-sm">
-              List a Property
+              List Property
             </Link>
 
             <button
@@ -118,43 +109,14 @@ export function Header() {
               <span>Compare</span>
               <span className="count-chip">{compareIds.length}</span>
             </Link>
-            <Link href="/dashboard/listings" className="mobile-drawer-link" onClick={() => setDrawerOpen(false)}>
-              <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <LayoutDashboard size={16} /> Seller Dashboard
-              </span>
-            </Link>
-            <Link href="/dashboard/inquiries" className="mobile-drawer-link" onClick={() => setDrawerOpen(false)}>
-              Inquiries & Inspections
-            </Link>
-            <Link href="/admin" className="mobile-drawer-link" onClick={() => setDrawerOpen(false)}>
-              <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <ShieldCheck size={16} /> Admin Console
-              </span>
-            </Link>
-            <Link href="/modules" className="mobile-drawer-link" onClick={() => setDrawerOpen(false)}>
-              50 Modules Tracker
-            </Link>
-            <Link href="/docs" className="mobile-drawer-link" onClick={() => setDrawerOpen(false)}>
-              PRD & Docs
-            </Link>
 
-            <div style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 10 }}>
-              <button
-                type="button"
-                className="btn btn-outline btn-block"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  setAuthModalOpen(true);
-                }}
-              >
-                Switch Role / Account
-              </button>
+            <div style={{ marginTop: 22 }}>
               <Link
                 href="/list-property"
                 className="btn btn-primary btn-block"
                 onClick={() => setDrawerOpen(false)}
               >
-                List a Property
+                List Property (No Account Needed)
               </Link>
             </div>
           </div>

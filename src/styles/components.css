@@ -1687,3 +1687,215 @@
   gap: 8px;
   margin-top: 36px;
 }
+
+/* ───────── Separate Hidden Admin Backend (/embassi-hq) & Mobile Polish ───────── */
+.hq-shell {
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+}
+
+.hq-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: #141413;
+  color: #fafaf8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hq-topbar-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 16px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .hq-topbar-inner {
+    padding: 0 28px;
+  }
+}
+
+.hq-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #fafaf8;
+}
+
+.hq-pill {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fafaf8;
+}
+
+.hq-bell-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fafaf8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hq-bell-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: #d94132;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.hq-alert-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--status-warning-bg);
+  border: 1px solid #ecd1aa;
+  color: #6b3f0a;
+  margin-bottom: 20px;
+}
+
+.hq-login-wrap {
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+}
+
+.hq-login-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 32px 26px;
+  box-shadow: var(--shadow-card-hover);
+}
+
+.hq-notif-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(360px, calc(100vw - 32px));
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-modal);
+  z-index: 60;
+  overflow: hidden;
+}
+
+.hq-submission-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 18px;
+}
+
+.hq-submission-card.unread {
+  border-color: var(--accent-border);
+  box-shadow: inset 3px 0 0 var(--accent-primary);
+}
+
+.hq-contact-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  margin: 12px 0;
+}
+
+/* Confirmation card after no-account submission */
+.submit-success-card {
+  max-width: 640px;
+  margin: 40px auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 36px 24px;
+  text-align: center;
+}
+
+.submit-success-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: var(--radius-full);
+  background: var(--accent-tint);
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mobile-first responsiveness tightening */
+@media (max-width: 639px) {
+  .wizard-card {
+    padding: 18px 16px;
+  }
+  .page-header-row {
+    padding: 20px 0 16px;
+  }
+  .hero-section {
+    padding: 24px 0 18px;
+  }
+  .kpi-row {
+    gap: 10px;
+  }
+  .kpi-card {
+    padding: 13px 14px;
+  }
+  .kpi-value {
+    font-size: 22px;
+  }
+  .lightbox-stage {
+    padding: 12px 16px;
+  }
+  .lightbox-thumbs {
+    padding: 10px 14px 14px;
+  }
+  .hq-submission-card {
+    padding: 14px;
+  }
+}

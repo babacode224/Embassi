@@ -1,15 +1,19 @@
 "use client";
 
-// M04 — Editorial Footer & Regional Currency Switcher
+// M04 — Clean Public Footer (Zero Admin/Backend Links Exposed; Hidden on /embassi-hq)
 
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Globe } from "lucide-react";
 import { useEmbassi } from "@/lib/store";
 import type { CurrencyCode } from "@/types/property";
 
 export function Footer() {
+  const pathname = usePathname();
   const { displayCurrency, setDisplayCurrency } = useEmbassi();
+
+  if (pathname?.startsWith("/embassi-hq")) return null;
 
   return (
     <footer className="site-footer">
@@ -20,41 +24,35 @@ export function Footer() {
               EMBASSI <span className="brand-dot" />
             </Link>
             <p style={{ fontSize: 14, color: "var(--text-secondary)", maxWidth: "36ch", lineHeight: 1.6 }}>
-              An architectural real estate marketplace built for buying and selling verified land,
-              houses, living apartments, and commercial spaces with full photo galleries and video
-              walkthroughs.
+              Discover verified land, houses, living apartments, and commercial properties for sale.
+              Want to sell? Submit your property in minutes — no account required.
             </p>
           </div>
 
           <div>
-            <h3 className="footer-heading">Marketplace</h3>
+            <h3 className="footer-heading">Explore</h3>
             <ul className="footer-links">
               <li><Link href="/properties?category=houses">Houses & Duplexes</Link></li>
               <li><Link href="/properties?category=apartments">Living Apartments</Link></li>
               <li><Link href="/properties?category=land">Land & Plots</Link></li>
               <li><Link href="/properties?category=commercial">Commercial Properties</Link></li>
-              <li><Link href="/properties?hasVideo=1">Properties with Video Tours</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="footer-heading">Workspace</h3>
+            <h3 className="footer-heading">Buyers</h3>
             <ul className="footer-links">
-              <li><Link href="/list-property">List a Property</Link></li>
-              <li><Link href="/dashboard/listings">Seller Dashboard</Link></li>
-              <li><Link href="/dashboard/inquiries">Lead & Inspection Inbox</Link></li>
+              <li><Link href="/properties?hasVideo=1">Video Walkthroughs</Link></li>
               <li><Link href="/saved">Saved Properties</Link></li>
-              <li><Link href="/compare">Compare Properties</Link></li>
+              <li><Link href="/compare">Compare Side-by-Side</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="footer-heading">Platform & Docs</h3>
+            <h3 className="footer-heading">Sell With Us</h3>
             <ul className="footer-links">
-              <li><Link href="/agents">Verified Agents</Link></li>
-              <li><Link href="/admin">Admin Moderation Console</Link></li>
-              <li><Link href="/modules">50-Module Architecture</Link></li>
-              <li><Link href="/docs">PRD, SQL Schema & Deploy Guide</Link></li>
+              <li><Link href="/list-property">Submit a Property</Link></li>
+              <li><Link href="/properties">View Live Listings</Link></li>
             </ul>
           </div>
         </div>

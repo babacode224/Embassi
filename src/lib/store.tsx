@@ -1,22 +1,23 @@
 "use client";
 
-// M12 — Persistent Client State Engine (React Context + localStorage)
+// M12 — Persistent Client State Engine with Cross-Tab Notification Sync
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import {
   SEED_AUDIT,
   SEED_INQUIRIES,
-  SEED_KYC,
   SEED_LISTINGS,
+  SEED_NOTIFICATIONS,
   SEED_REPORTS,
   SEED_SELLERS,
 } from "@/data/seed";
 import type {
+  AdminNote,
+  AdminNotification,
   AuditEntry,
   CurrencyCode,
   Inquiry,
   InquiryStatus,
-  KycRequest,
   Listing,
   ListingReport,
   ListingStatus,
@@ -24,8 +25,6 @@ import type {
   SavedSearch,
   SellerProfile,
 } from "@/types/property";
-
-export type DemoRole = "BUYER" | "AGENT" | "ADMIN";
 
 export interface ToastItem {
   id: string;
@@ -40,19 +39,16 @@ interface PersistedState {
   sellers: SellerProfile[];
   inquiries: Inquiry[];
   reports: ListingReport[];
-  kycRequests: KycRequest[];
+  notifications: AdminNotification[];
   auditLogs: AuditEntry[];
   savedIds: string[];
   compareIds: string[];
   recentlyViewedIds: string[];
   savedSearches: SavedSearch[];
   displayCurrency: CurrencyCode;
-  activeRole: DemoRole;
-  currentUserId: string;
-  isSignedIn: boolean;
 }
 
-const STORAGE_KEY = "embassi_state_v1";
+const STORAGE_KEY = "embassi_state_v2";
 
 function getInitialState(): PersistedState {
   return {
@@ -60,21 +56,19 @@ function getInitialState(): PersistedState {
     sellers: SEED_SELLERS,
     inquiries: SEED_INQUIRIES,
     reports: SEED_REPORTS,
-    kycRequests: SEED_KYC,
+    notifications: SEED_NOTIFICATIONS,
     auditLogs: SEED_AUDIT,
     savedIds: ["lst-1", "lst-3"],
     compareIds: ["lst-1", "lst-5"],
     recentlyViewedIds: ["lst-1", "lst-2"],
     savedSearches: [],
     displayCurrency: "NGN",
-    activeRole: "AGENT",
-    currentUserId: "sel-apex",
-    isSignedIn: true,
   };
 }
 
 interface EmbassiContextValue extends PersistedState {
   hydrated: boolean;
+  unreadNotificationsCount: number;
   toasts: ToastItem[];
   showToast: (
     message: string,
@@ -82,18 +76,19 @@ interface EmbassiContextValue extends PersistedState {
   ) => void;
   dismissToast: (id: string) => void;
   setDisplayCurrency: (code: CurrencyCode) => void;
-  setDemoAccount: (role: DemoRole) => void;
-  signOut: () => void;
-  authModalOpen: boolean;
-  setAuthModalOpen: (open: boolean) => void;
   toggleSaved: (listingId: string) => void;
   toggleCompare: (listingId: string) => void;
   recordView: (listingId: string) => void;
   recordWhatsAppClick: (listingId: string) => void;
   addSavedSearch: (search: Omit<SavedSearch, "id" | "createdAt">) => void;
   removeSavedSearch: (id: string) => void;
-  upsertListing: (listing: Listing) => void;
+  submitPublicProperty: (listing: Listing) => void;
+  updateListing: (listing: Listing, auditDetail?: string) => void;
   updateListingStatus: (listingId: string, status: ListingStatus, reason?: string) => void;
+  setListingVerification: (listingId: string, tier: 0 | 1 | 2) => void;
+  addAdminNote: (listingId: string, text: string) => void;
+  markSubmissionRead: (listingId: string) => void;
+  markAllNotificationsRead: () => void;
   deleteListing: (listingId: string) => void;
   submitInquiry: (inquiry: Omit<Inquiry, "id" | "status" | "createdAt">) => void;
   updateInquiryStatus: (id: string, status: InquiryStatus, sellerNote?: string) => void;
@@ -106,7 +101,6 @@ interface EmbassiContextValue extends PersistedState {
     reporterEmail?: string;
   }) => void;
   resolveReport: (id: string, status: "RESOLVED" | "DISMISSED") => void;
-  reviewKyc: (id: string, status: "APPROVED" | "REJECTED") => void;
   resetDemoData: () => void;
   getSeller: (sellerId: string) => SellerProfile | undefined;
 }
@@ -117,9 +111,8 @@ export function EmbassiProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<PersistedState>(getInitialState);
   const [hydrated, setHydrated] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
 
-  // Hydrate from localStorage safely on client
+  // Hydrate from localStorage on client
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -130,22 +123,39 @@ export function EmbassiProvider({ children }: { children: React.ReactNode }) {
           ...parsed,
           listings: parsed.listings?.length ? parsed.listings : SEED_LISTINGS,
           sellers: parsed.sellers?.length ? parsed.sellers : SEED_SELLERS,
+          notifications: parsed.notifications ?? SEED_NOTIFICATIONS,
         }));
       }
     } catch {
-      // Ignore corrupt storage
+      // ignore corrupt storage
     } finally {
       setHydrated(true);
     }
   }, []);
 
-  // Persist updates safely (catch QuotaExceededError for large image uploads)
+  // Cross-tab live sync: when a user submits in Tab A, Admin Backend in Tab B updates immediately!
+  useEffect(() => {
+    function onStorage(e: StorageEvent) {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue) as PersistedState;
+          setState(parsed);
+        } catch {
+          // ignore
+        }
+      }
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  // Persist updates safely
   useEffect(() => {
     if (!hydrated) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // Keep running in memory if localStorage quota fills up
+      // continue in memory if quota exceeded
     }
   }, [state, hydrated]);
 
@@ -162,7 +172,7 @@ export function EmbassiProvider({ children }: { children: React.ReactNode }) {
       setToasts((prev) => [...prev.slice(-3), { id, message, ...opts }]);
       window.setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, opts?.onUndo ? 5500 : 3500);
+      }, opts?.onUndo ? 5500 : 3800);
     },
     []
   );
@@ -171,45 +181,20 @@ export function EmbassiProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, displayCurrency: code }));
   }, []);
 
-  const setDemoAccount = useCallback(
-    (role: DemoRole) => {
-      const userId = role === "ADMIN" ? "sel-admin" : role === "AGENT" ? "sel-apex" : "sel-ngozi";
-      setState((prev) => ({ ...prev, activeRole: role, currentUserId: userId, isSignedIn: true }));
-      setAuthModalOpen(false);
-      showToast(
-        role === "ADMIN"
-          ? "Switched to Admin Moderator (Sadiq Bello)"
-          : role === "AGENT"
-          ? "Switched to Verified Agent (Tunde Alabi)"
-          : "Switched to Buyer / Owner Mode (Ngozi Eze)",
-        { tone: "success" }
+  const toggleSaved = useCallback((listingId: string) => {
+    setState((prev) => {
+      const exists = prev.savedIds.includes(listingId);
+      const savedIds = exists
+        ? prev.savedIds.filter((id) => id !== listingId)
+        : [listingId, ...prev.savedIds];
+      const listings = prev.listings.map((l) =>
+        l.id === listingId
+          ? { ...l, savesCount: Math.max(0, l.savesCount + (exists ? -1 : 1)) }
+          : l
       );
-    },
-    [showToast]
-  );
-
-  const signOut = useCallback(() => {
-    setState((prev) => ({ ...prev, isSignedIn: false }));
-    showToast("Signed out of demo session");
-  }, [showToast]);
-
-  const toggleSaved = useCallback(
-    (listingId: string) => {
-      setState((prev) => {
-        const exists = prev.savedIds.includes(listingId);
-        const savedIds = exists
-          ? prev.savedIds.filter((id) => id !== listingId)
-          : [listingId, ...prev.savedIds];
-        const listings = prev.listings.map((l) =>
-          l.id === listingId
-            ? { ...l, savesCount: Math.max(0, l.savesCount + (exists ? -1 : 1)) }
-            : l
-        );
-        return { ...prev, savedIds, listings };
-      });
-    },
-    []
-  );
+      return { ...prev, savedIds, listings };
+    });
+  }, []);
 
   const toggleCompare = useCallback(
     (listingId: string) => {
@@ -277,30 +262,60 @@ export function EmbassiProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const upsertListing = useCallback((listing: Listing) => {
+  // Public no-account form submission -> lands straight in Admin Inbox with unread alert!
+  const submitPublicProperty = useCallback((listing: Listing) => {
+    const submitted: Listing = {
+      ...listing,
+      status: "SUBMITTED",
+      isUnreadSubmission: true,
+      verificationTier: 0,
+      adminNotes: [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    const notif: AdminNotification = {
+      id: `notif-${Date.now()}`,
+      type: "NEW_SUBMISSION",
+      title: `New property submitted (#${submitted.shortId})`,
+      message: `${submitted.submitter?.fullName ?? "Owner"}${
+        submitted.submitter?.companyName ? ` (${submitted.submitter.companyName})` : ""
+      } submitted "${submitted.title}".`,
+      targetId: submitted.id,
+      read: false,
+      createdAt: new Date().toISOString(),
+    };
+    const audit: AuditEntry = {
+      id: `aud-${Date.now()}`,
+      actorName: submitted.submitter?.fullName ?? "Public Submitter",
+      action: "SUBMISSION_RECEIVED",
+      target: `#${submitted.shortId}`,
+      detail: `Submitted "${submitted.title}" (${submitted.photos.length} photos${
+        submitted.video ? " + YouTube tour" : ""
+      }). Awaiting admin contact & review.`,
+      createdAt: new Date().toISOString(),
+    };
+    setState((prev) => ({
+      ...prev,
+      listings: [submitted, ...prev.listings],
+      notifications: [notif, ...prev.notifications],
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+  }, []);
+
+  // Admin full edit/update of any listing or submission
+  const updateListing = useCallback((listing: Listing, auditDetail?: string) => {
     setState((prev) => {
-      const exists = prev.listings.some((l) => l.id === listing.id);
-      const nextListings = exists
-        ? prev.listings.map((l) => (l.id === listing.id ? listing : l))
-        : [listing, ...prev.listings];
-      const audit: AuditEntry | null =
-        listing.status === "PENDING_REVIEW"
-          ? {
-              id: `aud-${Date.now()}`,
-              actorName: prev.sellers.find((s) => s.id === listing.sellerId)?.fullName ?? "Seller",
-              action: "LISTING_SUBMITTED",
-              target: `#${listing.shortId}`,
-              detail: `Submitted "${listing.title}" with ${listing.photos.length} photos${
-                listing.video ? " + YouTube tour" : ""
-              }.`,
-              createdAt: new Date().toISOString(),
-            }
-          : null;
-      return {
-        ...prev,
-        listings: nextListings,
-        auditLogs: audit ? [audit, ...prev.auditLogs] : prev.auditLogs,
+      const updated = { ...listing, updatedAt: new Date().toISOString() };
+      const listings = prev.listings.map((l) => (l.id === listing.id ? updated : l));
+      const audit: AuditEntry = {
+        id: `aud-${Date.now()}`,
+        actorName: "EMBASSI Admin",
+        action: "LISTING_UPDATED",
+        target: `#${listing.shortId}`,
+        detail: auditDetail ?? `Updated details for "${listing.title}".`,
+        createdAt: new Date().toISOString(),
       };
+      return { ...prev, listings, auditLogs: [audit, ...prev.auditLogs] };
     });
   }, []);
 
@@ -313,19 +328,32 @@ export function EmbassiProvider({ children }: { children: React.ReactNode }) {
             ? {
                 ...l,
                 status,
+                isUnreadSubmission: false,
                 rejectionReason: reason ?? l.rejectionReason,
-                publishedAt: status === "ACTIVE" ? l.publishedAt ?? new Date().toISOString() : l.publishedAt,
+                publishedAt:
+                  status === "ACTIVE" ? l.publishedAt ?? new Date().toISOString() : l.publishedAt,
                 updatedAt: new Date().toISOString(),
               }
             : l
         );
-        const actor = prev.sellers.find((s) => s.id === prev.currentUserId)?.fullName ?? "Admin";
+        const label =
+          status === "ACTIVE"
+            ? "PUSHED_LIVE"
+            : status === "HIDDEN"
+            ? "HIDDEN_DELISTED"
+            : `STATUS_${status}`;
         const audit: AuditEntry = {
           id: `aud-${Date.now()}`,
-          actorName: actor,
-          action: `STATUS_${status}`,
+          actorName: "EMBASSI Admin",
+          action: label,
           target: target ? `#${target.shortId}` : listingId,
-          detail: reason ? reason : `Changed status to ${status.replace(/_/g, " ")}.`,
+          detail: reason
+            ? reason
+            : status === "ACTIVE"
+            ? "Approved & pushed live to public marketplace."
+            : status === "HIDDEN"
+            ? "Delisted / hidden from public storefront."
+            : `Marked as ${status.replace(/_/g, " ")}.`,
           createdAt: new Date().toISOString(),
         };
         return { ...prev, listings, auditLogs: [audit, ...prev.auditLogs] };
@@ -334,13 +362,92 @@ export function EmbassiProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const deleteListing = useCallback((listingId: string) => {
+  const setListingVerification = useCallback((listingId: string, tier: 0 | 1 | 2) => {
+    setState((prev) => {
+      const target = prev.listings.find((l) => l.id === listingId);
+      const listings = prev.listings.map((l) =>
+        l.id === listingId ? { ...l, verificationTier: tier, updatedAt: new Date().toISOString() } : l
+      );
+      const audit: AuditEntry = {
+        id: `aud-${Date.now()}`,
+        actorName: "EMBASSI Admin",
+        action: "VERIFICATION_CHANGED",
+        target: target ? `#${target.shortId}` : listingId,
+        detail: `Set verification badge to Tier ${tier}.`,
+        createdAt: new Date().toISOString(),
+      };
+      return { ...prev, listings, auditLogs: [audit, ...prev.auditLogs] };
+    });
+  }, []);
+
+  const addAdminNote = useCallback((listingId: string, text: string) => {
+    const clean = text.trim();
+    if (!clean) return;
+    const note: AdminNote = {
+      id: `an-${Date.now()}`,
+      author: "EMBASSI Admin",
+      text: clean,
+      createdAt: new Date().toISOString(),
+    };
+    setState((prev) => {
+      const target = prev.listings.find((l) => l.id === listingId);
+      const listings = prev.listings.map((l) =>
+        l.id === listingId
+          ? { ...l, adminNotes: [note, ...(l.adminNotes ?? [])], isUnreadSubmission: false }
+          : l
+      );
+      const audit: AuditEntry = {
+        id: `aud-${Date.now()}`,
+        actorName: "EMBASSI Admin",
+        action: "ADMIN_QUERY_NOTE",
+        target: target ? `#${target.shortId}` : listingId,
+        detail: clean,
+        createdAt: new Date().toISOString(),
+      };
+      return { ...prev, listings, auditLogs: [audit, ...prev.auditLogs] };
+    });
+  }, []);
+
+  const markSubmissionRead = useCallback((listingId: string) => {
     setState((prev) => ({
       ...prev,
-      listings: prev.listings.filter((l) => l.id !== listingId),
-      savedIds: prev.savedIds.filter((id) => id !== listingId),
-      compareIds: prev.compareIds.filter((id) => id !== listingId),
+      listings: prev.listings.map((l) =>
+        l.id === listingId ? { ...l, isUnreadSubmission: false } : l
+      ),
+      notifications: prev.notifications.map((n) =>
+        n.targetId === listingId ? { ...n, read: true } : n
+      ),
     }));
+  }, []);
+
+  const markAllNotificationsRead = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      listings: prev.listings.map((l) => ({ ...l, isUnreadSubmission: false })),
+      notifications: prev.notifications.map((n) => ({ ...n, read: true })),
+    }));
+  }, []);
+
+  const deleteListing = useCallback((listingId: string) => {
+    setState((prev) => {
+      const target = prev.listings.find((l) => l.id === listingId);
+      const audit: AuditEntry = {
+        id: `aud-${Date.now()}`,
+        actorName: "EMBASSI Admin",
+        action: "DELETED",
+        target: target ? `#${target.shortId}` : listingId,
+        detail: target ? `Permanently deleted "${target.title}".` : "Listing deleted.",
+        createdAt: new Date().toISOString(),
+      };
+      return {
+        ...prev,
+        listings: prev.listings.filter((l) => l.id !== listingId),
+        savedIds: prev.savedIds.filter((id) => id !== listingId),
+        compareIds: prev.compareIds.filter((id) => id !== listingId),
+        notifications: prev.notifications.filter((n) => n.targetId !== listingId),
+        auditLogs: [audit, ...prev.auditLogs],
+      };
+    });
   }, []);
 
   const submitInquiry = useCallback(
@@ -351,17 +458,27 @@ export function EmbassiProvider({ children }: { children: React.ReactNode }) {
         status: "NEW",
         createdAt: new Date().toISOString(),
       };
+      const notif: AdminNotification = {
+        id: `notif-${Date.now()}`,
+        type: "NEW_INQUIRY",
+        title: `New buyer ${payload.type.toLowerCase()} (#${payload.listingShortId})`,
+        message: `${payload.buyerName} inquired about "${payload.listingTitle}".`,
+        targetId: entry.id,
+        read: false,
+        createdAt: new Date().toISOString(),
+      };
       setState((prev) => ({
         ...prev,
         inquiries: [entry, ...prev.inquiries],
+        notifications: [notif, ...prev.notifications],
         listings: prev.listings.map((l) =>
           l.id === payload.listingId ? { ...l, inquiriesCount: l.inquiriesCount + 1 } : l
         ),
       }));
       showToast(
         payload.type === "INSPECTION"
-          ? "Inspection request sent to seller!"
-          : "Message sent to seller!",
+          ? "Inspection request sent! Our team will confirm shortly."
+          : "Message received! Our team will follow up shortly.",
         { tone: "success" }
       );
     },
@@ -396,11 +513,21 @@ export function EmbassiProvider({ children }: { children: React.ReactNode }) {
         status: "OPEN",
         createdAt: new Date().toISOString(),
       };
+      const notif: AdminNotification = {
+        id: `notif-${Date.now()}`,
+        type: "NEW_REPORT",
+        title: `Listing flagged (#${payload.listingShortId})`,
+        message: `${payload.reason} — ${payload.listingTitle}`,
+        targetId: report.id,
+        read: false,
+        createdAt: new Date().toISOString(),
+      };
       setState((prev) => ({
         ...prev,
         reports: [report, ...prev.reports],
+        notifications: [notif, ...prev.notifications],
       }));
-      showToast("Report submitted to EMBASSI Trust Team", { tone: "success" });
+      showToast("Report sent to EMBASSI review team", { tone: "success" });
     },
     [showToast]
   );
@@ -411,33 +538,13 @@ export function EmbassiProvider({ children }: { children: React.ReactNode }) {
       const reports = prev.reports.map((r) => (r.id === id ? { ...r, status } : r));
       const audit: AuditEntry = {
         id: `aud-${Date.now()}`,
-        actorName: "Sadiq Bello",
+        actorName: "EMBASSI Admin",
         action: `REPORT_${status}`,
         target: rep ? `#${rep.listingShortId}` : id,
         detail: rep ? `Closed report (${rep.reason}).` : "Report updated.",
         createdAt: new Date().toISOString(),
       };
       return { ...prev, reports, auditLogs: [audit, ...prev.auditLogs] };
-    });
-  }, []);
-
-  const reviewKyc = useCallback((id: string, status: "APPROVED" | "REJECTED") => {
-    setState((prev) => {
-      const req = prev.kycRequests.find((k) => k.id === id);
-      const kycRequests = prev.kycRequests.map((k) => (k.id === id ? { ...k, status } : k));
-      const sellers =
-        status === "APPROVED" && req
-          ? prev.sellers.map((s) => (s.id === req.sellerId ? { ...s, verificationTier: 2 as const } : s))
-          : prev.sellers;
-      const audit: AuditEntry = {
-        id: `aud-${Date.now()}`,
-        actorName: "Sadiq Bello",
-        action: `KYC_${status}`,
-        target: req?.sellerName ?? id,
-        detail: `${status === "APPROVED" ? "Upgraded seller to Verified Tier 2." : "Declined KYC submission."}`,
-        createdAt: new Date().toISOString(),
-      };
-      return { ...prev, kycRequests, sellers, auditLogs: [audit, ...prev.auditLogs] };
     });
   }, []);
 
@@ -457,33 +564,36 @@ export function EmbassiProvider({ children }: { children: React.ReactNode }) {
     [state.sellers]
   );
 
+  const unreadNotificationsCount = state.notifications.filter((n) => !n.read).length;
+
   return (
     <EmbassiContext.Provider
       value={{
         ...state,
         hydrated,
+        unreadNotificationsCount,
         toasts,
         showToast,
         dismissToast,
         setDisplayCurrency,
-        setDemoAccount,
-        signOut,
-        authModalOpen,
-        setAuthModalOpen,
         toggleSaved,
         toggleCompare,
         recordView,
         recordWhatsAppClick,
         addSavedSearch,
         removeSavedSearch,
-        upsertListing,
+        submitPublicProperty,
+        updateListing,
         updateListingStatus,
+        setListingVerification,
+        addAdminNote,
+        markSubmissionRead,
+        markAllNotificationsRead,
         deleteListing,
         submitInquiry,
         updateInquiryStatus,
         submitReport,
         resolveReport,
-        reviewKyc,
         resetDemoData,
         getSeller,
       }}

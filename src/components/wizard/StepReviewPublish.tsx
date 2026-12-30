@@ -178,7 +178,12 @@ export function StepReviewPublish({
   confirmed: boolean;
   onConfirm: (val: boolean) => void;
 }) {
+  const sub = draft.submitter;
   const checks = [
+    {
+      label: "Your contact info (Name, Email & Phone/WhatsApp)",
+      ok: Boolean(sub?.fullName.trim() && sub.email.trim() && sub.phoneE164.trim()),
+    },
     { label: "Listing title (at least 10 chars)", ok: draft.title.trim().length >= 10 },
     { label: "Location selected (State, City & Area)", ok: Boolean(draft.location.state && draft.location.neighborhood) },
     { label: "Description written (at least 30 chars)", ok: draft.description.trim().length >= 30 },

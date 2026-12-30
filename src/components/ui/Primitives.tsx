@@ -27,14 +27,14 @@ export function VerifiedBadge({ tier }: { tier: 0 | 1 | 2 }) {
 
 export function StatusPill({ status }: { status: ListingStatus }) {
   const map: Record<ListingStatus, { label: string; cls: string }> = {
-    ACTIVE: { label: "Active", cls: "pill-success" },
-    DRAFT: { label: "Draft", cls: "pill-neutral" },
-    PENDING_REVIEW: { label: "Pending Review", cls: "pill-warning" },
-    CHANGES_REQUESTED: { label: "Changes Requested", cls: "pill-danger" },
+    SUBMITTED: { label: "New Submission", cls: "pill-warning" },
+    CONTACTED: { label: "Contacted", cls: "pill-neutral" },
+    NEEDS_INFO: { label: "Needs Info", cls: "pill-warning" },
+    ACTIVE: { label: "Live", cls: "pill-success" },
     UNDER_OFFER: { label: "Under Offer", cls: "pill-warning" },
+    HIDDEN: { label: "Hidden / Delisted", cls: "pill-neutral" },
     SOLD: { label: "Sold", cls: "pill-sold" },
     REJECTED: { label: "Rejected", cls: "pill-danger" },
-    ARCHIVED: { label: "Archived", cls: "pill-neutral" },
   };
   const info = map[status];
   return <span className={`status-pill ${info.cls}`}>{info.label}</span>;

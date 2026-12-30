@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import "@/styles/tokens.css";
 import "@/styles/globals.css";
@@ -7,7 +7,6 @@ import { EmbassiProvider } from "@/lib/store";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ToastViewport } from "@/components/ui/Primitives";
-import { AuthModal } from "@/components/auth/AuthModal";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
@@ -21,13 +20,20 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  themeColor: "#1B4332",
+};
+
 export const metadata: Metadata = {
   title: {
     default: "EMBASSI — Verified Real Estate Marketplace",
     template: "%s | EMBASSI",
   },
   description:
-    "Discover and list verified land, houses, apartments, and commercial properties for sale with up to 20 high-resolution photos and YouTube video tours.",
+    "Discover and submit land, houses, living apartments, and commercial properties for sale with up to 20 high-resolution photos and YouTube video tours.",
 };
 
 export default function RootLayout({
@@ -42,7 +48,6 @@ export default function RootLayout({
           <Header />
           <main>{children}</main>
           <Footer />
-          <AuthModal />
           <ToastViewport />
         </EmbassiProvider>
       </body>

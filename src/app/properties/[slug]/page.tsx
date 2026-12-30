@@ -26,9 +26,20 @@ export default function PropertyDetailPage() {
   const videoRef = useRef<HTMLElement>(null);
 
   const shortId = extractShortIdFromParam(params?.slug ?? "");
-  const listing = listings.find(
+  const isAdminPreview =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("preview") === "admin";
+  const found = listings.find(
     (l) => l.shortId.toUpperCase() === shortId || `${l.slug}-${l.shortId.toLowerCase()}` === params?.slug
   );
+  const listing =
+    found &&
+    (isAdminPreview ||
+      found.status === "ACTIVE" ||
+      found.status === "UNDER_OFFER" ||
+      found.status === "SOLD")
+      ? found
+      : undefined;
 
   useEffect(() => {
     if (listing) recordView(listing.id);

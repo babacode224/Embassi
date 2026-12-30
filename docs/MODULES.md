@@ -43,14 +43,14 @@ All 50 modules are implemented inside this repository.
 | `M37` | Seller Listing Wizard | **Wizard Step 2: Dynamic Specs & Title** | `src/components/wizard/StepSpecs.tsx` | `/list-property` | Built |
 | `M38` | Seller Listing Wizard | **Wizard Step 3: Photos & YouTube** | `src/components/wizard/StepMedia.tsx` | `/list-property` | Built |
 | `M39` | Seller Listing Wizard | **Wizard Steps 4–5: Pricing & Publish** | `src/components/wizard/StepReviewPublish.tsx` | `/list-property` | Built |
-| `M40` | Accounts, Buyer & Seller Dashboards | **Auth Modal & Role Switcher** | `src/components/auth/AuthModal.tsx` | `/` | Built |
+| `M40` | Accounts, Buyer & Seller Dashboards | **Admin Auth API (HttpOnly Session)** | `src/app/api/admin-auth/route.ts` | `/embassi-hq` | Built |
 | `M41` | Accounts, Buyer & Seller Dashboards | **Saved Properties & Recently Viewed** | `src/app/saved/page.tsx` | `/saved` | Built |
 | `M42` | Accounts, Buyer & Seller Dashboards | **Side-by-Side Comparison (Up to 4)** | `src/app/compare/page.tsx` | `/compare` | Built |
-| `M43` | Accounts, Buyer & Seller Dashboards | **Agents Directory & Storefronts** | `src/app/agents/page.tsx` | `/agents` | Built |
-| `M44` | Accounts, Buyer & Seller Dashboards | **Seller Listings Manager** | `src/app/dashboard/listings/page.tsx` | `/dashboard/listings` | Built |
-| `M45` | Accounts, Buyer & Seller Dashboards | **Inquiry Modal & Lead Inbox** | `src/app/dashboard/inquiries/page.tsx` | `/dashboard/inquiries` | Built |
+| `M43` | Accounts, Buyer & Seller Dashboards | **No-Account Submitter Info Step** | `src/components/wizard/StepSubmitter.tsx` | `/list-property` | Built |
+| `M44` | Accounts, Buyer & Seller Dashboards | **Submission Confirmation & Ref ID** | `src/components/wizard/ListingWizard.tsx` | `/list-property` | Built |
+| `M45` | Accounts, Buyer & Seller Dashboards | **Inquiry Modal & HQ Lead Inbox** | `src/app/embassi-hq/page.tsx` | `/embassi-hq` | Built |
 | `M46` | Trust, Admin & Export | **Report Listing Modal & Auto-Flag** | `src/components/property/ReportModal.tsx` | `/properties/contemporary-white-duplex-with-bq-em8492` | Built |
-| `M47` | Trust, Admin & Export | **Admin Moderation Queue** | `src/app/admin/page.tsx` | `/admin` | Built |
-| `M48` | Trust, Admin & Export | **Admin KYC, Reports, Taxonomy & Audit** | `src/app/admin/page.tsx` | `/admin` | Built |
+| `M47` | Trust, Admin & Export | **Private Admin Submissions Inbox** | `src/app/embassi-hq/page.tsx` | `/embassi-hq` | Built |
+| `M48` | Trust, Admin & Export | **Admin Listings, Hide, Edit & Audit** | `src/components/admin/AdminEditModal.tsx` | `/embassi-hq` | Built |
 | `M49` | Trust, Admin & Export | **Interactive 50-Module Explorer & Docs** | `src/app/modules/page.tsx` | `/modules` | Built |
 | `M50` | Trust, Admin & Export | **GitHub, Vercel & SQL Export Bundle** | `docs/DATABASE_SCHEMA.sql` | `/docs` | Built |
