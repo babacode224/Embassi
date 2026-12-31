@@ -19,7 +19,6 @@ import {
   LogOut,
   Search,
   RotateCcw,
-  Shield,
   Send,
   X,
   Calendar,
@@ -185,29 +184,13 @@ export default function EmbassiHqPage() {
     return (
       <div className="hq-login-wrap">
         <div className="hq-login-card">
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18 }}>
-            <span
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 8,
-                background: "#141413",
-                color: "#fafaf8",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Shield size={18} />
-            </span>
-            <div>
-              <h1 style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 600 }}>
-                EMBASSI HQ
-              </h1>
-              <p style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                Private Admin Backend
-              </p>
-            </div>
+          <div className="hq-login-brand">
+            <img
+              src="/brand/embassi-logo-full.png"
+              alt="EMBASSI Real Estate"
+              className="hq-login-logo"
+            />
+            <span className="hq-login-kicker">Private Admin Backend</span>
           </div>
 
           <form onSubmit={(e) => void handleLogin(e)} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -269,6 +252,7 @@ export default function EmbassiHqPage() {
       <header className="hq-topbar">
         <div className="hq-topbar-inner">
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <img src="/brand/embassi-mark-light.png" alt="EMBASSI" className="hq-brand-mark" />
             <span className="hq-brand">EMBASSI</span>
             <span className="hq-pill">Private HQ</span>
           </div>

@@ -429,6 +429,11 @@ export function FinalCtaBand() {
     <section className="landing-cta-band">
       <div className="container">
         <div className="landing-cta-inner">
+          <img
+            src="/brand/embassi-mark-light.png"
+            alt="EMBASSI"
+            className="cta-brand-mark"
+          />
           <h2 className="landing-cta-title">
             Ready to find your next property — or sell the one you own?
           </h2>

@@ -20,8 +20,12 @@ export function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <Link href="/" className="brand-wordmark" style={{ marginBottom: 12 }}>
-              EMBASSI <span className="brand-dot" />
+            <Link href="/" className="footer-logo-link" aria-label="EMBASSI Real Estate Home">
+              <img
+                src="/brand/embassi-logo-full.png"
+                alt="EMBASSI Real Estate"
+                className="footer-logo-img"
+              />
             </Link>
             <p style={{ fontSize: 14, color: "var(--text-secondary)", maxWidth: "36ch", lineHeight: 1.6 }}>
               Discover verified land, houses, living apartments, and commercial properties for sale.

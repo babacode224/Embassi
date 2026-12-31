@@ -12,7 +12,6 @@ import {
   Home,
   MapPin,
   PlayCircle,
-  Sparkles,
   Store,
   LayoutGrid,
 } from "lucide-react";
@@ -54,7 +53,11 @@ export function SearchHero() {
         {/* Top pill badge matching reference .badge */}
         <Link href="/properties" className="td-badge">
           <span className="td-badge-pill">
-            <Sparkles size={11} strokeWidth={2.2} aria-hidden="true" />
+            <img
+              src="/brand/embassi-mark-light.png"
+              alt=""
+              style={{ height: 14, width: "auto", display: "block" }}
+            />
             EMBASSI
           </span>
           <span className="td-badge-text">Welcome to EMBASSI</span>

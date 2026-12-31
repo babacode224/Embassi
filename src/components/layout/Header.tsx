@@ -28,9 +28,20 @@ export function Header() {
     <>
       <header className="site-header">
         <div className="container header-inner">
-          <Link href="/" className="brand-wordmark" aria-label="EMBASSI Home">
-            <span>EMBASSI</span>
-            <span className="brand-dot" aria-hidden="true" />
+          <Link href="/" className="brand-lockup" aria-label="EMBASSI Real Estate Home">
+            <img
+              src="/brand/embassi-mark.png"
+              alt=""
+              className="brand-mark-img"
+            />
+            <span className="brand-lockup-text">
+              <img
+                src="/brand/embassi-wordmark.png"
+                alt="EMBASSI"
+                className="brand-wordmark-img"
+              />
+              <span className="brand-sublabel">REAL ESTATE</span>
+            </span>
           </Link>
 
           <nav className="header-nav" aria-label="Main navigation">
@@ -77,9 +88,10 @@ export function Header() {
       {drawerOpen && (
         <div className="mobile-drawer" onClick={() => setDrawerOpen(false)}>
           <div className="mobile-drawer-panel" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-              <span className="brand-wordmark" style={{ fontSize: 18 }}>
-                EMBASSI <span className="brand-dot" />
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+              <span className="brand-lockup" style={{ gap: 8 }}>
+                <img src="/brand/embassi-mark.png" alt="" style={{ height: 24, width: "auto" }} />
+                <img src="/brand/embassi-wordmark.png" alt="EMBASSI" style={{ height: 15, width: "auto" }} />
               </span>
               <button
                 type="button"

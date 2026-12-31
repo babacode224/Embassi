@@ -2829,3 +2829,104 @@
     transform: scale(1.04);
   }
 }
+
+/* ───────── Official EMBASSI Brand Logo Lockups ───────── */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  transition: opacity var(--duration-fast);
+}
+.brand-lockup:hover {
+  opacity: 0.84;
+}
+
+.brand-mark-img {
+  height: 30px;
+  width: auto;
+  display: block;
+}
+
+.brand-lockup-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+  gap: 3px;
+}
+
+.brand-wordmark-img {
+  height: 15px;
+  width: auto;
+  display: block;
+}
+
+.brand-sublabel {
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+@media (max-width: 480px) {
+  .brand-mark-img {
+    height: 26px;
+  }
+  .brand-wordmark-img {
+    height: 13px;
+  }
+  .brand-sublabel {
+    display: none;
+  }
+}
+
+.footer-logo-link {
+  display: inline-flex;
+  margin-bottom: 14px;
+}
+
+.footer-logo-img {
+  width: 146px;
+  height: auto;
+  display: block;
+}
+
+.cta-brand-mark {
+  height: 44px;
+  width: auto;
+  margin: 0 auto 18px;
+  display: block;
+  opacity: 0.94;
+}
+
+.hq-login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 24px;
+  gap: 10px;
+}
+
+.hq-login-logo {
+  width: 156px;
+  height: auto;
+  display: block;
+}
+
+.hq-login-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hq-brand-mark {
+  height: 26px;
+  width: auto;
+  display: block;
+}
